@@ -1,15 +1,13 @@
 import * as React from 'react';
+import * as Select from '@radix-ui/react-select';
 import { PageBlock } from 'notion-types';
 import { getBlockTitle, getPageProperty, parsePageId } from 'notion-utils';
 
 import { CollectionViewProps } from '../types';
-import { cs } from '../utils';
 import { getCollectionGroups } from './collection-utils';
 import { useNotionContext } from '../context';
 import { CollectionCard } from './collection-card';
 import { CollectionGroup } from './collection-group';
-
-const vehicleDayArticleId = '16850ee8-54fc-80d7-8448-c3363c7c581c';
 
 const defaultBlockIds = [];
 
@@ -85,16 +83,15 @@ function JournalArchive({ blockIds }: { blockIds: string[] }) {
     () =>
       blockIds.flatMap(id => {
         const block = recordMap.block[id]?.value;
-        if (
-          block?.type !== 'page' ||
-          getPageProperty<boolean>('Public', block, recordMap) === false
-        ) {
+        if (block?.type !== 'page') {
           return [];
         }
 
         return [
           {
             id,
+            cover: block.format?.page_cover,
+            coverPosition: (1 - (block.format?.page_cover_position ?? 0.5)) * 100,
             title: getBlockTitle(block, recordMap),
             description: getPageProperty<string>('설명', block, recordMap),
             topics: (getPageProperty<string[]>('태그', block, recordMap) ?? [])
@@ -121,22 +118,16 @@ function JournalArchive({ blockIds }: { blockIds: string[] }) {
   const [featured, ...archive] = posts;
   const archivePosts = isFiltered ? matching : archive;
 
-  function renderPost(post: typeof posts[number], showPreview = false, isFeatured = false) {
-    const block = recordMap.block[post.id]?.value;
-    const cover = block?.type === 'page' ? block.format?.page_cover : undefined;
-    const coverPosition =
-      block?.type === 'page' ? (1 - (block.format?.page_cover_position || 0.5)) * 100 : 50;
-    const preview = showPreview && cover ? mapImageUrl(cover, block) : undefined;
-    const description =
-      isFeatured && post.id === vehicleDayArticleId
-        ? '날짜와 번호판 끝자리를 비교해 운행 제한일을 알려 주는 아이폰 단축어.'
-        : post.description?.trim();
+  function renderPost(post: typeof posts[number], isFeatured = false) {
+    const block = recordMap.block[post.id].value;
+    const preview = post.cover ? mapImageUrl(post.cover, block) : undefined;
+    const description = post.description?.trim();
 
     return (
       <components.PageLink
         href={mapPageUrl(post.id)}
         prefetch={false}
-        className={cs('journal-post-link', Boolean(preview) && 'journal-post-link-with-preview')}
+        className="journal-post-link"
       >
         <div className="journal-post-copy">
           <h3>{post.title}</h3>
@@ -146,33 +137,13 @@ function JournalArchive({ blockIds }: { blockIds: string[] }) {
             {post.topics.length > 0 && <span>{post.topics.join(' · ')}</span>}
           </div>
         </div>
-        {preview && (
-          <div className="journal-post-preview">
-            {components.Image ? (
-              <components.Image
-                src={preview}
-                alt=""
-                width={480}
-                height={270}
-                sizes={
-                  isFeatured
-                    ? '(min-width: 768px) 480px, (min-width: 480px) 450px, 350px'
-                    : '(min-width: 768px) 272px, (min-width: 480px) 450px, 350px'
-                }
-                priority={isFeatured}
-                style={{ objectPosition: `center ${coverPosition}%` }}
-              />
-            ) : (
-              <img
-                src={preview}
-                alt=""
-                loading={isFeatured ? 'eager' : 'lazy'}
-                decoding="async"
-                style={{ objectPosition: `center ${coverPosition}%` }}
-              />
-            )}
-          </div>
-        )}
+        <JournalCover
+          key={preview}
+          src={preview}
+          position={post.coverPosition}
+          featured={isFeatured}
+          Image={components.Image}
+        />
       </components.PageLink>
     );
   }
@@ -180,13 +151,14 @@ function JournalArchive({ blockIds }: { blockIds: string[] }) {
   return (
     <section className="journal-archive" aria-label="글 목록">
       {featured && !isFiltered && (
-        <div className="journal-featured">{renderPost(featured, true, true)}</div>
+        <div className="journal-featured">{renderPost(featured, true)}</div>
       )}
       <div className="journal-filters" role="search" aria-label="글 목록 검색">
         <div>
           <label htmlFor={searchId}>글 검색</label>
           <input
             id={searchId}
+            className="journal-control"
             type="search"
             value={query}
             placeholder="제목, 설명, 태그"
@@ -195,12 +167,31 @@ function JournalArchive({ blockIds }: { blockIds: string[] }) {
         </div>
         <div>
           <label htmlFor={topicId}>태그</label>
-          <select id={topicId} value={topic} onChange={event => setTopic(event.target.value)}>
-            <option value="">전체 태그</option>
-            {topics.map(tag => (
-              <option key={tag}>{tag}</option>
-            ))}
-          </select>
+          <Select.Root
+            value={topic ? `tag:${topic}` : 'all'}
+            onValueChange={value => setTopic(value === 'all' ? '' : value.slice(4))}
+          >
+            <Select.Trigger id={topicId} className="journal-tag-trigger journal-control">
+              <Select.Value>{topic || '전체 태그'}</Select.Value>
+              <Select.Icon>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </Select.Icon>
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Content className="journal-tag-menu" position="popper" sideOffset={5}>
+                <Select.Viewport className="journal-tag-options">
+                  <JournalTag value="all">전체 태그</JournalTag>
+                  {topics.map(tag => (
+                    <JournalTag key={tag} value={`tag:${tag}`}>
+                      {tag}
+                    </JournalTag>
+                  ))}
+                </Select.Viewport>
+              </Select.Content>
+            </Select.Portal>
+          </Select.Root>
         </div>
       </div>
       <p className="journal-results" role="status">
@@ -208,12 +199,106 @@ function JournalArchive({ blockIds }: { blockIds: string[] }) {
       </p>
       {archivePosts.length > 0 && (
         <ul className="journal-posts">
-          {archivePosts.map((post, index) => (
-            <li key={post.id}>{renderPost(post, !isFiltered && index < 3)}</li>
+          {archivePosts.map(post => (
+            <li key={post.id}>{renderPost(post)}</li>
           ))}
         </ul>
       )}
-      {!matching.length && <p>검색 조건에 맞는 글이 없습니다.</p>}
+      {!matching.length && (
+        <div className="journal-empty">
+          <p>{isFiltered ? '검색 조건에 맞는 글이 없습니다.' : '아직 공개된 글이 없습니다.'}</p>
+          {isFiltered && (
+            <button
+              type="button"
+              className="journal-control journal-reset"
+              onClick={() => {
+                setQuery('');
+                setTopic('');
+                document.getElementById(searchId)?.focus();
+              }}
+            >
+              검색 조건 지우기
+            </button>
+          )}
+        </div>
+      )}
     </section>
+  );
+}
+
+function JournalTag({ value, children }: { value: string; children: React.ReactNode }) {
+  return (
+    <Select.Item className="journal-tag-option" value={value}>
+      <Select.ItemText>{children}</Select.ItemText>
+      <Select.ItemIndicator>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="m3 8 3 3 7-7" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </Select.ItemIndicator>
+    </Select.Item>
+  );
+}
+
+function JournalCover({
+  src,
+  position,
+  featured,
+  Image,
+}: {
+  src?: string;
+  position: number;
+  featured: boolean;
+  Image?: React.ComponentType<any>;
+}) {
+  const [failed, setFailed] = React.useState(false);
+  const style = { objectPosition: `center ${position}%` };
+  const onError = () => setFailed(true);
+
+  return (
+    <div className="journal-post-preview" aria-hidden="true">
+      {src && !failed ? (
+        Image ? (
+          <Image
+            src={src}
+            alt=""
+            width={480}
+            height={270}
+            sizes={
+              featured
+                ? '(min-width: 1280px) 500px, (min-width: 768px) 40vw, 82vw'
+                : '(min-width: 1280px) 192px, (min-width: 768px) 16vw, 96px'
+            }
+            priority={featured}
+            onError={onError}
+            style={style}
+          />
+        ) : (
+          <img
+            src={src}
+            alt=""
+            width={480}
+            height={270}
+            loading={featured ? 'eager' : 'lazy'}
+            decoding="async"
+            onError={onError}
+            style={style}
+          />
+        )
+      ) : (
+        <svg
+          className="journal-cover-placeholder"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path
+            d="M6 3.75h8l4 4v12.5H6z M14 3.75v4h4 M9 12h6m-6 4h6"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+        </svg>
+      )}
+    </div>
   );
 }

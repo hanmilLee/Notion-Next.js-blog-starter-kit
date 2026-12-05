@@ -179,8 +179,16 @@ body .indexPage .notion-collection-header {
   margin: 0.75rem 0 1.25rem;
 }
 
+.journal-filters > div {
+  min-width: 0;
+}
+
 .journal-filters > div:first-child {
   flex: 1 1 15rem;
+}
+
+.journal-filters > div:last-child {
+  flex: 0 1 13rem;
 }
 
 .journal-filters label {
@@ -190,12 +198,11 @@ body .indexPage .notion-collection-header {
   font-weight: 700;
 }
 
-.journal-filters input,
-.journal-filters select {
+.journal-control {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--journal-rule);
-  border-radius: 0;
+  border-radius: 4px;
   background: var(--journal-paper);
   padding: 0.5rem 0.75rem;
   color: var(--journal-ink);
@@ -205,6 +212,92 @@ body .indexPage .notion-collection-header {
 .journal-filters input::placeholder,
 .journal-results {
   color: var(--journal-muted);
+}
+
+.journal-control:hover,
+.journal-tag-trigger[data-state='open'] {
+  border-color: var(--journal-muted);
+}
+
+.journal-tag-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-align: start;
+}
+
+.journal-tag-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journal-tag-trigger svg,
+.journal-tag-option svg {
+  display: block;
+}
+
+.journal-tag-menu {
+  z-index: 1200;
+  width: var(--radix-select-trigger-width);
+  max-height: min(22rem, var(--radix-select-content-available-height));
+  overflow: hidden;
+  color: var(--journal-ink);
+  background: var(--journal-paper);
+  border: 1px solid var(--journal-rule);
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 16%);
+  font: 0.95rem/1.35 var(--journal-reading-font);
+}
+
+.journal-tag-options {
+  max-height: min(22rem, var(--radix-select-content-available-height));
+  padding: 0.25rem;
+}
+
+.journal-tag-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.journal-tag-option[data-state='checked'] {
+  color: var(--journal-accent);
+}
+
+.journal-tag-option[data-highlighted] {
+  outline: 2px solid var(--journal-accent);
+  outline-offset: -2px;
+  background: var(--journal-panel);
+}
+
+.journal-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem;
+  color: var(--journal-muted);
+  background: var(--journal-panel);
+  border: 1px solid var(--journal-rule);
+}
+
+.journal-empty p {
+  margin: 0;
+}
+
+.journal-reset {
+  width: auto;
+  color: var(--journal-accent);
+  cursor: pointer;
 }
 
 .journal-results:not(:empty) {
@@ -295,6 +388,13 @@ body .indexPage .notion-collection-header {
   background: var(--journal-panel);
 }
 
+.journal-cover-placeholder {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--journal-muted);
+}
+
 .journal-post-preview img {
   position: absolute;
   inset: 0;
@@ -304,24 +404,23 @@ body .indexPage .notion-collection-header {
   object-fit: cover;
 }
 
-.journal-posts .journal-post-preview {
-  margin-top: 0.8rem;
+.journal-posts .journal-post-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 23vw, 6rem);
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1rem);
 }
 
 @media (min-width: 48rem) {
-  .journal-featured .journal-post-link-with-preview {
+  .journal-featured .journal-post-link {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   }
 
-  .journal-posts .journal-post-link-with-preview {
+  .journal-posts .journal-post-link {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(13rem, 23vw, 17rem);
+    grid-template-columns: minmax(0, 1fr) clamp(8rem, 16vw, 12rem);
     align-items: center;
     gap: clamp(1rem, 3vw, 3rem);
-  }
-
-  .journal-posts .journal-post-preview {
-    margin-top: 0;
   }
 
   .journal-posts .journal-post-copy {

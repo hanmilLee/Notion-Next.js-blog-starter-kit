@@ -1,4 +1,5 @@
 import type { ExtendedRecordMap } from 'notion-types';
+import { getPageProperty } from 'notion-utils';
 
 const excludedPageIds = [
   '7d5900d2-b90f-4225-ad56-6a9208ac6cf9',
@@ -30,9 +31,24 @@ export function filterPublicRecordMap(recordMap: ExtendedRecordMap): ExtendedRec
   const excluded = new Set(excludedPageIds);
 
   for (const [id, entry] of blocks) {
-    if (!entry.value) continue;
-    const { content, ...value } = entry.value;
-    if (isExcludedPage(id) || isExcludedPage(JSON.stringify(value))) excluded.add(id);
+    const { value: block, role } = entry;
+    if (!block) continue;
+    const { content, ...value } = block;
+    const isUnpublishedCollectionPage =
+      block.type === 'page' &&
+      block.parent_table === 'collection' &&
+      (block.alive === false ||
+        getPageProperty<boolean>('Public', block, recordMap) === false ||
+        getPageProperty<boolean>('Private', block, recordMap) === true ||
+        getPageProperty<boolean>('Draft', block, recordMap) === true);
+    if (
+      role === 'none' ||
+      isUnpublishedCollectionPage ||
+      isExcludedPage(id) ||
+      isExcludedPage(JSON.stringify(value))
+    ) {
+      excluded.add(id);
+    }
   }
 
   const children = new Map<string, string[]>();

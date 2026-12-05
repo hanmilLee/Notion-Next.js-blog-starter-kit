@@ -172,11 +172,11 @@ const CollectionViewBlock: React.FC<{
     <div className={cs('notion-collection', className)}>
       <div className="notion-collection-header" style={style}>
         {title && (
-          <div className="notion-collection-header-title">
+          <h2 className="notion-collection-header-title">
             <PageIcon block={block} className="notion-page-title-icon" hideDefaultIcon />
 
             {title}
-          </div>
+          </h2>
         )}
 
         {viewIds.length > 1 && showCollectionViewDropdown && (

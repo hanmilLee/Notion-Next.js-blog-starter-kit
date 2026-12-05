@@ -1,6 +1,5 @@
 import * as React from 'react';
 
-import { motion } from 'framer-motion';
 import throttle from 'lodash.throttle';
 import { TableOfContentsEntry, uuidToId } from 'notion-utils';
 
@@ -77,58 +76,41 @@ export const PageAside: React.FC<{
     return null;
   }
 
+  const links = toc.map(tocItem => {
+    const id = uuidToId(tocItem.id);
+
+    return (
+      <a
+        key={id}
+        href={`#${id}`}
+        className={cs('item', `level${tocItem.indentLevel}`, activeSection === id && 'active')}
+        aria-current={activeSection === id ? 'location' : undefined}
+      >
+        <span className="text">{tocItem.text}</span>
+      </a>
+    );
+  });
+  const navClassName = cs(
+    'notion-contentPosition',
+    contentPositionTextAlign === 'right' && 'alignRight',
+  );
+
   return (
     <aside className={cs('notion-aside', className)}>
-      {/* CUSTOM: 목차 전체적으로 커스텀 */}
       {hasToc && (
-        <nav
-          className={cs(
-            'notion-contentPosition',
-            contentPositionTextAlign === 'right' && 'alignRight',
-          )}
-        >
-          {toc.map(tocItem => {
-            const id = uuidToId(tocItem.id);
-
-            return (
-              <a
-                key={id}
-                href={`#${id}`}
-                className={cs(
-                  'item',
-                  `level${tocItem.indentLevel}`,
-                  activeSection === id && 'active',
-                )}
-              >
-                {activeSection === id ? (
-                  // TODO: 애니메이션 작동시에 scale이 변경되는데 이거 때문에 살짝 흐릿해져 보임
-                  <motion.div
-                    className="activeLine"
-                    key="activeLine"
-                    layoutId="activeLine"
-                    transition={{ duration: 0.25 }}
-                  />
-                ) : null}
-
-                <motion.div
-                  className="text"
-                  initial={false}
-                  animate={{
-                    x:
-                      activeSection === id
-                        ? 10 * (contentPositionTextAlign === 'right' ? -1 : 1)
-                        : 0,
-                  }}
-                  transition={{ duration: 0.25 }}
-                >
-                  {tocItem.text}
-                </motion.div>
-              </a>
-            );
-          })}
-        </nav>
+        <>
+          <nav className={cs(navClassName, 'journal-toc-wide')} aria-label="목차">
+            <p className="journal-toc-label">목차</p>
+            {links}
+          </nav>
+          <details className="journal-toc-compact">
+            <summary>목차</summary>
+            <nav className={navClassName} aria-label="목차">
+              {links}
+            </nav>
+          </details>
+        </>
       )}
-
       {pageAside}
     </aside>
   );

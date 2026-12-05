@@ -1,0 +1,495 @@
+@font-face {
+  font-family: 'HM Inter';
+  src: url('/fonts/Inter-SemiBold-latin.woff2') format('woff2');
+  font-weight: 600 900;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+    U+FFFD;
+  font-display: swap;
+}
+
+body {
+  --journal-paper: #faf7ef;
+  --journal-ink: #292924;
+  --journal-muted: #625d53;
+  --journal-rule: #d8cfc0;
+  --journal-accent: #a13427;
+  --journal-panel: #f1eadd;
+  --journal-gutter: clamp(1.15rem, 5vw, 4rem);
+  --journal-reading-font: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo',
+    'Noto Sans CJK KR', system-ui, sans-serif;
+  --journal-font: 'HM Inter', var(--journal-reading-font);
+  --notion-header-height: 64px;
+  background: var(--journal-paper);
+}
+
+body.dark-mode {
+  --journal-paper: #211f1c;
+  --journal-ink: #f5eadc;
+  --journal-muted: #c6b9aa;
+  --journal-rule: #51483e;
+  --journal-accent: #ffa08a;
+  --journal-panel: #302a24;
+}
+
+body .notion-app,
+body.dark-mode .notion-app {
+  --bg-color: var(--journal-paper);
+  --fg-color: var(--journal-ink);
+  --select-color-1: var(--journal-rule);
+  color: var(--journal-ink);
+  background: var(--journal-paper);
+  font-family: var(--journal-reading-font);
+  font-size: 1rem;
+}
+
+body .journal-header,
+body.dark-mode .journal-header {
+  background: var(--journal-paper);
+  border-bottom: 1px solid var(--journal-rule);
+  box-shadow: none;
+}
+
+body .journal-header .notion-nav-header {
+  max-width: 78rem;
+  padding-inline: var(--journal-gutter);
+  height: var(--notion-header-height);
+  gap: 0.25rem;
+}
+
+.journal-brand {
+  color: var(--journal-accent);
+  font: 800 1.2rem/1 var(--journal-font);
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.journal-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 1.7vw, 1.35rem);
+  font-size: 0.875rem;
+}
+
+.journal-nav > a,
+.journal-theme,
+.journal-nav .breadcrumb {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.journal-theme {
+  min-width: 44px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.journal-nav > a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.journal-nav > a:hover,
+.journal-theme:hover,
+.journal-nav .breadcrumb:hover {
+  color: var(--journal-accent);
+}
+
+body .notion-app :focus-visible {
+  outline: 2px solid var(--journal-accent);
+  outline-offset: 3px;
+}
+
+body .indexPage .notion-page-cover-wrapper,
+body .indexPage .notion-page-icon-hero {
+  display: none;
+}
+
+body .notion-app .notion-page {
+  width: 100%;
+  max-width: 78rem;
+  padding-inline: var(--journal-gutter);
+}
+
+body .notion-app .notion-page-no-cover,
+body .indexPage .notion-page-has-cover {
+  margin-top: clamp(6.5rem, 12vw, 10rem) !important;
+}
+
+body .notion-app .notion-title {
+  font: 800 clamp(2.25rem, 5vw, 4.5rem) / 1.13 var(--journal-font);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+body .indexPage .notion-title {
+  color: var(--journal-accent);
+  font-size: clamp(3.3rem, 9vw, 6rem);
+  margin-bottom: 0.2em;
+}
+
+.indexPage .notion-page-content-inner > .notion-text {
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  color: var(--journal-muted);
+}
+
+body .indexPage .notion-h {
+  width: 100%;
+  padding-top: 1rem;
+  margin-top: 2.5rem;
+  border-top: 2px solid var(--journal-accent);
+  font-family: var(--journal-font);
+}
+
+body .indexPage .notion-collection-header {
+  margin-top: 2.5rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--journal-accent);
+}
+
+.journal-archive {
+  width: 100%;
+  padding-bottom: 2rem;
+}
+
+.journal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.journal-filters > div:first-child {
+  flex: 1 1 15rem;
+}
+
+.journal-filters label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.journal-filters input,
+.journal-filters select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--journal-rule);
+  border-radius: 0;
+  background: var(--journal-paper);
+  padding: 0.5rem 0.75rem;
+  color: var(--journal-ink);
+  font: inherit;
+}
+
+.journal-filters input::placeholder,
+.journal-results {
+  color: var(--journal-muted);
+}
+
+.journal-results:not(:empty) {
+  margin-bottom: 0.75rem;
+}
+
+.journal-posts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 5vw, 4rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journal-posts li {
+  min-width: 0;
+  border-top: 1px solid var(--journal-rule);
+}
+
+.journal-posts .journal-featured {
+  grid-column: 1 / -1;
+  border: 0;
+  background: var(--journal-panel);
+  margin-bottom: 1.4rem;
+}
+
+.journal-post-link {
+  display: block;
+  height: 100%;
+  color: var(--journal-ink);
+  text-decoration: none;
+  padding: 1.2rem 0.3rem 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.journal-featured .journal-post-link {
+  padding: clamp(1.1rem, 4vw, 3rem);
+}
+
+.journal-post-link header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--journal-muted);
+}
+
+.journal-post-link h3 {
+  margin: 0.35rem 0;
+  font: 700 clamp(1.1rem, 2vw, 1.4rem) / 1.35 var(--journal-font);
+}
+
+.journal-featured .journal-post-link h3 {
+  max-width: 27ch;
+  font-size: clamp(1.5rem, 3vw, 2.6rem);
+  text-wrap: balance;
+}
+
+.journal-post-link:hover h3 {
+  color: var(--journal-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.journal-post-link p {
+  color: var(--journal-muted);
+  max-width: 62ch;
+  font-size: 0.95rem;
+}
+
+body .journalArticle .notion-page-cover-wrapper,
+body .journalArticle .notion-page-cover-wrapper img,
+body .journalArticle .notion-page-cover-wrapper span {
+  height: clamp(10rem, 26vw, 21rem) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+body .journalArticle .notion-page-cover-wrapper {
+  margin-top: var(--notion-header-height);
+  box-shadow: none;
+}
+
+.journalArticle {
+  --notion-aside-width: 15rem;
+  --notion-aside-space-width: clamp(1.5rem, 5vw, 4rem);
+}
+
+body .journalArticle .notion-page {
+  max-width: 66rem;
+}
+
+body .journalArticle .notion-title {
+  max-width: 20ch;
+  margin-bottom: 0.45em;
+}
+
+body .journalArticle .notion-collection-page-properties .notion-collection-row {
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--journal-rule);
+}
+
+body .journalArticle .notion-page-content-inner,
+body .journalArticle .notion-page-content-has-aside .notion-page-content-inner {
+  width: 100%;
+  max-width: 70ch;
+  min-width: 0;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.82;
+}
+
+body .journalArticle .notion-h {
+  margin-top: 1.55em;
+  line-height: 1.35;
+  font-family: var(--journal-font);
+  scroll-margin-top: calc(var(--notion-header-height) + 1.25rem);
+}
+
+body .journalArticle .notion-header-anchor {
+  top: 0;
+  scroll-margin-top: calc(var(--notion-header-height) + 1.25rem);
+}
+
+body .journalArticle .notion-text {
+  padding-block: 0.22em;
+  overflow-wrap: anywhere;
+}
+
+body .journalArticle .notion-code,
+body .journalArticle .notion-simple-table-wrap,
+body .journalArticle .notion-table-view {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+body .journalArticle .notion-code {
+  background: var(--journal-panel);
+}
+
+.journal-toc-compact {
+  display: none;
+}
+
+body .journalArticle .notion-aside {
+  top: calc(var(--notion-header-height) + 1.25rem);
+  z-index: auto;
+  max-height: calc(100vh - var(--notion-header-height) - 2rem);
+  overflow-y: auto;
+}
+
+body .journalArticle .notion-contentPosition .item {
+  padding-block: 0.4em;
+  color: var(--journal-muted);
+}
+
+body .journalArticle .notion-contentPosition .item .text {
+  opacity: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: block;
+  font-size: 0.9rem;
+}
+
+body .journalArticle .notion-contentPosition .item.active,
+body .journalArticle .notion-contentPosition .item:hover {
+  color: var(--journal-accent);
+}
+
+.journal-toc-label {
+  font-weight: 700;
+  color: var(--journal-accent);
+  margin-bottom: 0.65em;
+}
+
+@media (min-width: 64rem) {
+  body .journalArticle .notion-page-content-has-aside {
+    flex-direction: row;
+  }
+
+  body .journalArticle .notion-page-content-has-aside .notion-aside {
+    display: flex;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  body .journalArticle .notion-page-content-has-aside .notion-aside {
+    display: flex;
+    order: -1;
+    position: static;
+    max-height: none;
+    width: 100%;
+    max-width: 70ch;
+    margin: 0 0 1.3rem;
+    overflow: visible;
+    align-items: stretch;
+  }
+
+  .journal-toc-wide {
+    display: none;
+  }
+
+  .journal-toc-compact {
+    display: block;
+    border: 1px solid var(--journal-rule);
+    background: var(--journal-panel);
+    padding-inline: 1rem;
+  }
+
+  .journal-toc-compact summary {
+    padding-block: 0.7rem;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--journal-accent);
+  }
+
+  .journal-toc-compact nav {
+    padding-bottom: 0.75rem;
+  }
+}
+
+@media (max-width: 38rem) {
+  .journal-posts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+body .notion-app pre::-webkit-scrollbar,
+body .notion-app .notion-simple-table-wrap::-webkit-scrollbar,
+body .notion-app .notion-table-view::-webkit-scrollbar {
+  display: block;
+  height: 0.55rem;
+}
+
+body .notion-app pre::-webkit-scrollbar-thumb,
+body .notion-app .notion-simple-table-wrap::-webkit-scrollbar-thumb,
+body .notion-app .notion-table-view::-webkit-scrollbar-thumb {
+  background: var(--journal-muted);
+}
+
+.journal-nav .notion-search-button {
+  min-width: 44px;
+  display: inline-flex !important;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+body .journalArticle .notion-yellow,
+body .journalArticle .notion-yellow_co {
+  color: #855a08;
+}
+
+body.dark-mode .journalArticle .notion-yellow,
+body.dark-mode .journalArticle .notion-yellow_co {
+  color: #ffd277;
+}
+
+body .journalArticle .notion-contentPosition .item {
+  opacity: 1;
+}
+
+body .indexPage .notion-collection-header-title {
+  font: 700 1.45rem/1.3 var(--journal-font);
+}
+
+.notion-search .clearButton {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.journalArticle .notion-simple-table {
+  width: max-content;
+  min-width: 100%;
+  text-align: left;
+}
+
+.journalArticle .notion-simple-table th,
+.journalArticle .notion-simple-table td {
+  max-width: 24rem;
+  border: 1px solid var(--journal-rule);
+  padding: 0.55rem 0.75rem;
+}
+
+.journalArticle .notion-simple-table th {
+  background: var(--journal-panel);
+}
+
+body .journalArticle .notion-code > code {
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
+  white-space: pre;
+}
+
+body .journalArticle .notion-code:focus-within .notion-code-copy {
+  opacity: 1;
+}

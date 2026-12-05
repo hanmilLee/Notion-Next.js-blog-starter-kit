@@ -66,7 +66,7 @@ export const Code: React.FC<{
 
   return (
     <>
-      <pre className={cs('notion-code', className)}>
+      <pre className={cs('notion-code', className)} tabIndex={0}>
         <div className='notion-code-copy'>
           {copyButton}
 

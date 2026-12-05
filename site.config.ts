@@ -13,7 +13,7 @@ export default siteConfig({
   domain: 'hmdev.vercel.app',
   author: 'hanmil lee',
 
-  description: "Hanmil's Notion blog",
+  description: '한밀이 기록한 데이터 엔지니어링, 검색, 개발과 홈 서버 운영 노트.',
   // socialImageTitle: 'HM_dev',
   // socialImageSubtitle: 'Hello World! 👋',
 

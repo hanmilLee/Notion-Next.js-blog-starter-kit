@@ -112,15 +112,16 @@ export const Search: React.FC<{
   return (
     <>
       {hasSearch && (
-        <div
-          role="button"
+        <button
+          type="button"
+          aria-label={typeof title === 'string' && title ? title : 'Search'}
           className={cs('breadcrumb', 'button', 'notion-search-button')}
           onClick={onOpenSearch}
         >
           <SearchIcon className="searchIcon" />
 
           {title && <span className="title">{title}</span>}
-        </div>
+        </button>
       )}
 
       {isSearchOpen && hasSearch && (

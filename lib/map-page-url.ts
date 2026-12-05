@@ -24,18 +24,18 @@ export const mapPageUrl =
     }
   };
 
+export const canonicalPath = (pageSlug = '') => `/${encodeURIComponent(pageSlug)}`;
+
 export const getCanonicalPageUrl =
   (site: Site, recordMap: ExtendedRecordMap) =>
   (pageId = '') => {
-    const pageUuid = parsePageId(pageId, { uuid: true });
+    const id = parsePageId(pageId, { uuid: true });
+    if (!id) return undefined;
 
-    if (uuidToId(pageId) === site.rootNotionPageId) {
-      return `https://${site.domain}`;
-    } else {
-      return `https://${site.domain}/${getCanonicalPageId(pageUuid, recordMap, {
-        uuid,
-      })}`;
-    }
+    const slug =
+      uuidToId(id) === site.rootNotionPageId ? '' : getCanonicalPageId(id, recordMap, { uuid: false });
+
+    return slug === null ? undefined : `https://${site.domain}${canonicalPath(slug)}`;
   };
 
 function createUrl(path: string, searchParams: URLSearchParams) {

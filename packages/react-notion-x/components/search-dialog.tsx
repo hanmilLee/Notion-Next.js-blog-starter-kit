@@ -35,7 +35,10 @@ export class SearchDialog extends React.Component<{
 
   componentDidMount() {
     this._search = throttle(this._searchImpl.bind(this), 1000);
-    this._warmupSearch();
+  }
+
+  componentWillUnmount() {
+    this._search?.cancel();
   }
 
   render() {
@@ -52,7 +55,7 @@ export class SearchDialog extends React.Component<{
           return (
             <components.Modal
               isOpen={isOpen}
-              contentLabel="Search"
+              contentLabel="검색"
               className="notion-search"
               overlayClassName="notion-search-overlay"
               onRequestClose={onClose}
@@ -66,16 +69,22 @@ export class SearchDialog extends React.Component<{
 
                   <input
                     className="searchInput"
-                    placeholder="Search"
+                    aria-label="검색어"
+                    placeholder="검색어"
                     value={query}
                     ref={this._inputRef}
                     onChange={this._onChangeQuery}
                   />
 
                   {query && (
-                    <div role="button" className="clearButton" onClick={this._onClearQuery}>
+                    <button
+                      type="button"
+                      aria-label="검색어 지우기"
+                      className="clearButton"
+                      onClick={this._onClearQuery}
+                    >
                       <ClearIcon className="clearIcon" />
-                    </div>
+                    </button>
                   )}
                 </div>
 
@@ -115,8 +124,8 @@ export class SearchDialog extends React.Component<{
                       </NotionContextProvider>
                     ) : (
                       <div className="noResultsPane">
-                        <div className="noResults">No results</div>
-                        <div className="noResultsDetail">Try different search terms</div>
+                        <div className="noResults">검색 결과가 없습니다</div>
+                        <div className="noResultsDetail">다른 검색어를 입력해 보세요</div>
                       </div>
                     )}
                   </>
@@ -124,7 +133,7 @@ export class SearchDialog extends React.Component<{
 
                 {hasQuery && !searchResult && searchError && (
                   <div className="noResultsPane">
-                    <div className="noResults">Search error</div>
+                    <div className="noResults">검색 요청이 실패했습니다</div>
                   </div>
                 )}
               </div>
@@ -157,18 +166,6 @@ export class SearchDialog extends React.Component<{
     this._onChangeQuery({ target: { value: '' } });
   };
 
-  _warmupSearch = async () => {
-    const { searchNotion, rootBlockId } = this.props;
-
-    // search is generally implemented as a serverless function wrapping the notion
-    // private API, upon opening the search dialog, so we eagerly invoke an empty
-    // search in order to warm up the serverless lambda
-    await searchNotion({
-      query: '',
-      ancestorId: rootBlockId,
-    });
-  };
-
   _searchImpl = async () => {
     const { searchNotion, rootBlockId } = this.props;
     const { query } = this.state;
@@ -179,16 +176,18 @@ export class SearchDialog extends React.Component<{
     }
 
     this.setState({ isLoading: true });
-    const result: any = await searchNotion({
+    const result = await searchNotion({
       query,
       ancestorId: rootBlockId,
-    });
+    }).catch(() => ({ error: 'Search request failed' }));
+
+    if (this.state.query !== query) return;
 
     let searchResult: any = null; // TODO
-    let searchError: types.APIError = null;
+    let searchError = false;
 
-    if (result.error || result.errorId) {
-      searchError = result;
+    if ('error' in result || 'errorId' in result) {
+      searchError = true;
     } else {
       searchResult = { ...result };
 

@@ -137,7 +137,7 @@ export const Block: React.FC<BlockProps> = props => {
           const isBlogPost = block?.type === 'page' && block?.parent_table === 'collection';
 
           const hasToc = showTableOfContents && toc.length >= minTableOfContentsItems;
-          const hasAside = (hasToc || pageAside) && !page_full_width;
+          const hasAside = hasToc || (!!pageAside && !page_full_width);
           const hasPageCover = pageCover || page_cover;
 
           return (
@@ -702,7 +702,7 @@ export const Block: React.FC<BlockProps> = props => {
 
     case 'table':
       return (
-        <div className="notion-simple-table-wrap">
+        <div className="notion-simple-table-wrap" role="region" aria-label="표" tabIndex={0}>
           <table className={cs('notion-simple-table', blockId)}>
             <tbody>{children}</tbody>
           </table>
@@ -720,12 +720,17 @@ export const Block: React.FC<BlockProps> = props => {
 
       return (
         <tr className={cs('notion-simple-table-row', blockId)}>
-          {order.map(column => {
+          {order.map((column, index) => {
             const color = formatMap?.[column]?.color;
+            const isColumnHeading =
+              tableBlock.format.table_block_column_header && tableBlock.content?.[0] === block.id;
+            const isRowHeading = tableBlock.format.table_block_row_header && index === 0;
+            const Cell = isColumnHeading || isRowHeading ? 'th' : 'td';
 
             return (
-              <td
+              <Cell
                 key={column}
+                scope={isColumnHeading ? 'col' : isRowHeading ? 'row' : undefined}
                 className={color ? `notion-${color}` : ''}
                 style={{
                   width: formatMap?.[column]?.width || 120,
@@ -734,7 +739,7 @@ export const Block: React.FC<BlockProps> = props => {
                 <div className="notion-simple-table-cell">
                   <Text value={block.properties?.[column] || [['ㅤ']]} block={block} />
                 </div>
-              </td>
+              </Cell>
             );
           })}
         </tr>

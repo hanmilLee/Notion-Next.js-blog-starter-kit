@@ -5,11 +5,8 @@ import { FaGithub } from '@react-icons/all-files/fa/FaGithub';
 import { FaLinkedin } from '@react-icons/all-files/fa/FaLinkedin';
 import { FaEnvelopeOpenText } from '@react-icons/all-files/fa/FaEnvelopeOpenText';
 import { FaYoutube } from '@react-icons/all-files/fa/FaYoutube';
-import { IoSunnyOutline } from '@react-icons/all-files/io5/IoSunnyOutline';
 import { FaInstagram } from '@react-icons/all-files/fa/FaInstagram';
-import { IoMoonSharp } from '@react-icons/all-files/io5/IoMoonSharp';
 
-import { useDarkMode } from 'lib/use-dark-mode';
 import * as config from 'lib/config';
 
 import styles from './styles.module.css';
@@ -17,53 +14,9 @@ import styles from './styles.module.css';
 // TODO: merge the data and icons from PageSocial with the social links in Footer
 
 export const FooterImpl: React.FC = () => {
-  const [hasMounted, setHasMounted] = React.useState(false);
-  const { isDarkMode, toggleDarkMode } = useDarkMode();
-
-  const onToggleDarkMode = React.useCallback(
-    e => {
-      e.preventDefault();
-      toggleDarkMode();
-    },
-    [toggleDarkMode],
-  );
-
-  React.useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
   return (
     <footer className={styles.footer}>
-      <div className={styles.copyright}>
-        <div
-          style={{
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <a href="https://hits.seeyoufarm.com">
-            <img
-              style={{ display: 'block', margin: '0px auto' }}
-              src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fhmdev.vercel.app&count_bg=%2379C83D&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=Total hits&edge_flat=true"
-            />
-          </a>
-          <div>Copyright 2024 {config.author} </div>
-        </div>
-      </div>
-
-      {/* <div className={styles.settings}>
-        {hasMounted && (
-          <a
-            className={styles.toggleDarkMode}
-            href="#"
-            role="button"
-            onClick={onToggleDarkMode}
-            title="Toggle dark mode"
-          >
-            {isDarkMode ? <IoMoonSharp /> : <IoSunnyOutline />}
-          </a>
-        )}
-      </div> */}
+      <div className={styles.copyright}>Copyright 2024 {config.author}</div>
 
       <div className={styles.social}>
         {config.twitter && (

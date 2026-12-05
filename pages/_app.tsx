@@ -6,7 +6,6 @@ import { useRouter } from 'next/router';
 import { GoogleAnalytics } from 'nextjs-google-analytics';
 
 import axios from 'axios';
-import { motion } from 'framer-motion';
 import posthog from 'posthog-js';
 import { RecoilRoot, useRecoilState } from 'recoil';
 import { preferencesStore } from 'stores/settings';
@@ -79,14 +78,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
         <GoogleAnalytics trackPageViews />
         <PageLoading />
 
-        <motion.div
-          key={router.pathname + router.query?.pageId || ''}
-          initial={{ x: 10, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Component {...pageProps} />
-        </motion.div>
+        <Component key={`${router.pathname}:${router.query.pageId ?? ''}`} {...pageProps} />
       </SWRConfig>
     </RecoilRoot>
   );

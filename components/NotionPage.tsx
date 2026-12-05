@@ -18,7 +18,7 @@ import * as types from 'lib/types';
 import { useDarkMode } from 'lib/use-dark-mode';
 import { PageBlock } from 'notion-types';
 // utils
-import { formatDate, getBlockTitle, getPageProperty } from 'notion-utils';
+import { formatDate, getBlockTitle, getPageProperty, getTextContent } from 'notion-utils';
 
 import { loadPrismComponentsWithRetry } from '~/lib/load-prism-components';
 
@@ -26,7 +26,7 @@ import Comments from './Comments';
 // components
 import { Loading } from './Loading';
 import { Footer } from './Footer';
-import { NotionPageHeader, ToggleThemeButton } from './NotionPageHeader';
+import { NotionPageHeader } from './NotionPageHeader';
 // import { ReactUtterances } from './ReactUtterances'
 import Giscus from '@giscus/react';
 import { Page404 } from './Page404';
@@ -214,7 +214,8 @@ export const NotionPage: React.FC<types.PageProps> = ({
     g.block = block;
   }
 
-  const canonicalPageUrl = !config.isDev && getCanonicalPageUrl(site, recordMap)(pageId);
+  const isIndexPage = pageId === site.rootNotionPageId;
+  const canonicalPageUrl = draftView ? undefined : getCanonicalPageUrl(site, recordMap)(pageId);
 
   const socialImage = mapImageUrl(
     getPageProperty<string>('Social Image', block, recordMap) ||
@@ -223,11 +224,52 @@ export const NotionPage: React.FC<types.PageProps> = ({
     block,
   );
 
-  const socialDescription = getPageProperty<string>('설명', block, recordMap) || config.description;
+  const opening = block.content
+    ?.map(id => recordMap.block[id]?.value)
+    .filter(child => child?.type === 'text')
+    .map(child => getTextContent(child.properties?.title).trim())
+    .find(Boolean);
+  const description = (
+    getPageProperty<string>('설명', block, recordMap)?.trim() ||
+    (isIndexPage ? config.description : opening) ||
+    title
+  ).replace(/\s+/g, ' ');
+  const socialDescription =
+    description.length > 160 ? `${description.slice(0, 159).trimEnd()}…` : description;
+  const pageTitle = isIndexPage ? title : `${title} | HM_dev`;
+
+  const structuredData =
+    canonicalPageUrl && (isIndexPage || isBlogPost)
+      ? {
+          '@context': 'https://schema.org',
+          ...(isIndexPage
+            ? {
+                '@type': 'WebSite',
+                name: title,
+                url: canonicalPageUrl,
+                description: socialDescription,
+                inLanguage: 'ko',
+              }
+            : {
+                '@type': 'BlogPosting',
+                headline: title,
+                description: socialDescription,
+                url: canonicalPageUrl,
+                mainEntityOfPage: canonicalPageUrl,
+                inLanguage: 'ko',
+                ...(socialImage && { image: new URL(socialImage, canonicalPageUrl).href }),
+                ...(block.created_time && {
+                  datePublished: new Date(block.created_time).toISOString(),
+                }),
+                ...(block.last_edited_time && {
+                  dateModified: new Date(block.last_edited_time).toISOString(),
+                }),
+                ...(config.author && { author: { '@type': 'Person', name: config.author } }),
+              }),
+        }
+      : undefined;
 
   let comments: React.ReactNode = null;
-
-  const isIndexPage = pageId === site.rootNotionPageId;
 
   const hasCollectionView = Object.keys(recordMap.collection_query).length;
 
@@ -299,7 +341,10 @@ export const NotionPage: React.FC<types.PageProps> = ({
       <PageHead
         pageId={pageId}
         site={site}
-        title={title}
+        title={pageTitle}
+        indexable={Boolean(canonicalPageUrl) && !isLiteMode}
+        isArticle={isBlogPost}
+        structuredData={isLiteMode ? undefined : structuredData}
         description={socialDescription}
         image={socialImage}
         url={canonicalPageUrl}
@@ -307,7 +352,10 @@ export const NotionPage: React.FC<types.PageProps> = ({
       {isLiteMode && <BodyClassName className="notion-lite" />}
 
       <NotionRenderer
-        className={cs(isIndexPage ? 'indexPage' : 'childPage', { hasCollectionView })}
+        className={cs(isIndexPage ? 'indexPage' : 'childPage', {
+          hasCollectionView,
+          journalArticle: isBlogPost && !isLiteMode,
+        })}
         bodyClassName={cs(styles.notion, isIndexPage && 'index-page')}
         darkMode={isDarkMode}
         components={components}
@@ -320,6 +368,7 @@ export const NotionPage: React.FC<types.PageProps> = ({
         showTableOfContents={showTableOfContents}
         minTableOfContentsItems={minTableOfContentsItems}
         defaultPageIcon={config.defaultPageIcon}
+        pageCover={isIndexPage ? <></> : undefined}
         defaultPageCover={config.defaultPageCover}
         defaultPageCoverPosition={config.defaultPageCoverPosition}
         mapPageUrl={siteMapPageUrl}

@@ -3,7 +3,7 @@ import type { GetServerSideProps } from 'next';
 import { host } from 'lib/config';
 
 export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
-  if (req.method !== 'GET') {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.statusCode = 405;
     res.setHeader('Content-Type', 'application/json');
     res.write(JSON.stringify({ error: 'method not allowed' }));
@@ -31,8 +31,6 @@ Sitemap: ${host}/sitemap.xml
   } else {
     res.write(`User-agent: *
 Disallow: /
-
-Sitemap: ${host}/sitemap.xml
 `);
   }
 

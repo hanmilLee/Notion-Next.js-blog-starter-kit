@@ -406,9 +406,16 @@ body .indexPage .notion-collection-header {
 
 .journal-posts .journal-post-link {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 23vw, 6rem);
+  // Keep the matching slot widths in JournalCover sizes.
+  grid-template-columns: minmax(0, 1fr) clamp(5.25rem, 20vw + 1.375rem, 7.5rem);
   align-items: center;
   gap: clamp(0.65rem, 2vw, 1rem);
+}
+
+@media (min-width: 37.5rem) {
+  .journal-posts .journal-post-link {
+    grid-template-columns: minmax(0, 1fr) clamp(7.5rem, 20vw, 15rem);
+  }
 }
 
 @media (min-width: 48rem) {
@@ -417,9 +424,6 @@ body .indexPage .notion-collection-header {
   }
 
   .journal-posts .journal-post-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(8rem, 16vw, 12rem);
-    align-items: center;
     gap: clamp(1rem, 3vw, 3rem);
   }
 

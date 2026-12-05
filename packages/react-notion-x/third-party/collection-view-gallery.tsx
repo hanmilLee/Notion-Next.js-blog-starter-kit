@@ -266,7 +266,7 @@ function JournalCover({
             sizes={
               featured
                 ? '(min-width: 1280px) 500px, (min-width: 768px) 40vw, 82vw'
-                : '(min-width: 1280px) 192px, (min-width: 768px) 16vw, 96px'
+                : '(min-width: 37.5rem) clamp(7.5rem,20vw,15rem), clamp(5.25rem,20vw + 1.375rem,7.5rem)'
             }
             priority={featured}
             onError={onError}

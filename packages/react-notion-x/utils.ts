@@ -38,10 +38,10 @@ export const defaultMapImageUrl = (url: string, block: Block) => {
   }
 
   if (url.startsWith('/images')) {
-    url = `https://www.notion.so${url}`
+    url = `https://app.notion.com${url}`
   }
 
-  url = `https://www.notion.so${
+  url = `https://app.notion.com${
     url.startsWith('/image') ? url : `/image/${encodeURIComponent(url)}`
   }`
 

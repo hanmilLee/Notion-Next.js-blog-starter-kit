@@ -322,6 +322,19 @@ body .journalArticle .notion-text {
   overflow-wrap: anywhere;
 }
 
+body .journalArticle .notion-list {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+body .journalArticle .notion-list,
+body .journalArticle .notion-list li,
+body .journalArticle .notion-text-children,
+body .journalArticle .notion-bookmark > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 body .journalArticle .notion-code,
 body .journalArticle .notion-simple-table-wrap,
 body .journalArticle .notion-table-view {

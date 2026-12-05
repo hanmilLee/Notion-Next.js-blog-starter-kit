@@ -12,6 +12,11 @@ module.exports = withBundleAnalyzer({
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'app.notion.com',
+        pathname: '/image/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'www.notion.so',
       },
       {

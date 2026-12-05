@@ -54,8 +54,8 @@ export default siteConfig({
   navigationStyle: 'custom',
   navigationLinks: [
     {
-      title: 'About me',
-      pageId: '7d5900d2b90f4225ad566a9208ac6cf9',
+      title: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/hanmil-lee-828a57187/',
     },
     // {
     //   title: 'Category',

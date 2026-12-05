@@ -5,6 +5,7 @@ import * as acl from './acl';
 import { pageUrlOverrides, pageUrlAdditions, environment, isDev, site } from './config';
 import { db } from './db';
 import { getSiteMap } from './get-site-map';
+import { isExcludedPage } from './public-notion-pages';
 import { getPage, GetPageOptions } from './notion';
 
 export async function resolveNotionPage(
@@ -14,6 +15,9 @@ export async function resolveNotionPage(
 ) {
   let pageId: string;
   let recordMap: ExtendedRecordMap;
+  const notFound = () => ({ error: { message: 'Page not found', statusCode: 404 } });
+
+  if (isExcludedPage(rawPageId)) return notFound();
 
   if (rawPageId && rawPageId !== 'index') {
     pageId = parsePageId(rawPageId);
@@ -44,6 +48,8 @@ export async function resolveNotionPage(
       }
     }
 
+    if (isExcludedPage(pageId)) return notFound();
+
     if (pageId) {
       if (!isDev && pageId !== site.rootNotionPageId) {
         const { canonicalPageMap } = await getSiteMap();
@@ -57,6 +63,7 @@ export async function resolveNotionPage(
       // e.g., /developer-x-entrepreneur versus /71201624b204481f862630ea25ce62fe
       const siteMap = await getSiteMap();
       pageId = siteMap?.canonicalPageMap[rawPageId];
+      if (isExcludedPage(pageId)) return notFound();
 
       if (pageId) {
         // TODO: we're not re-using the page recordMap from siteMaps because it is

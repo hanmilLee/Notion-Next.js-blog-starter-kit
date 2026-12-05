@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import * as React from 'react';
 
 import * as siteConfig from 'lib/config';
+import { isExcludedPage } from 'lib/public-notion-pages';
 
 import { ImageResponse } from '@vercel/og';
 
@@ -12,7 +13,8 @@ export const config = {
 export default async function handler(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const { id } = Object.fromEntries(searchParams);
+    const id = searchParams.get('id');
+    if (isExcludedPage(id)) return new Response(null, { status: 404 });
 
     const result = await fetch(`https://api.notion.com/v1/pages/${id}`, {
       headers: {

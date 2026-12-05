@@ -5,6 +5,7 @@ import pMemoize from 'p-memoize';
 
 import { isPreviewImageSupportEnabled, navigationStyle, navigationLinks } from './config';
 import { notion } from './notion-api';
+import { filterPublicRecordMap } from './public-notion-pages';
 import { getPreviewImageMap } from './preview-images';
 
 const getNavigationLinkPages = pMemoize(async (): Promise<ExtendedRecordMap[]> => {
@@ -52,6 +53,8 @@ export async function getPage(
       );
     }
   }
+
+  recordMap = filterPublicRecordMap(recordMap);
 
   if (isPreviewImageSupportEnabled) {
     const previewImageMap = await getPreviewImageMap(recordMap);

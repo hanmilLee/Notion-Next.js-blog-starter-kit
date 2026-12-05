@@ -6,6 +6,7 @@ import * as types from './types';
 import { includeNotionIdInUrls } from './config';
 import { getCanonicalPageId } from './get-canonical-page-id';
 import { notion } from './notion-api';
+import { filterPublicRecordMap, isExcludedPage } from './public-notion-pages';
 
 const uuid = !!includeNotionIdInUrls;
 
@@ -28,12 +29,14 @@ async function getAllPagesImpl(
 ): Promise<Partial<types.SiteMap>> {
   const getPage = async (pageId: string, ...args) => {
     console.log('\nnotion getPage', uuidToId(pageId));
-    return notion.getPage(pageId, ...args);
+    const recordMap = await notion.getPage(pageId, ...args);
+    return filterPublicRecordMap(recordMap);
   };
 
   const pageMap = await getAllPagesInSpace(rootNotionPageId, rootNotionSpaceId, getPage);
 
   const canonicalPageMap = Object.keys(pageMap).reduce((map, pageId: string) => {
+    if (isExcludedPage(pageId)) return map;
     const recordMap = pageMap[pageId];
     if (!recordMap) {
       throw new Error(`Error loading page "${pageId}"`);

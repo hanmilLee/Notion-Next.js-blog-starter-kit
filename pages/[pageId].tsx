@@ -23,7 +23,7 @@ export const getStaticProps: GetStaticProps<PageProps, Params> = async context =
   }
 };
 
-export async function getStaticPaths() {
+export async function getStaticPaths(): Promise<import('next').GetStaticPathsResult<Params>> {
   if (isDev) {
     return {
       paths: [],
@@ -33,17 +33,14 @@ export async function getStaticPaths() {
 
   const siteMap = await getSiteMap();
 
-  const staticPaths = {
+  return {
     paths: Object.keys(siteMap.canonicalPageMap).map(pageId => ({
       params: {
         pageId,
       },
     })),
-    // paths: [],
-    fallback: true,
+    fallback: 'blocking',
   };
-
-  return staticPaths;
 }
 
 export default function NotionDomainDynamicPage(props) {

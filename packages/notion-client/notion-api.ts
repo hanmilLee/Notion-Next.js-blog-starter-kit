@@ -16,7 +16,7 @@ export class NotionAPI {
   private readonly _userTimeZone: string;
 
   constructor({
-    apiBaseUrl = 'https://www.notion.so/api/v3',
+    apiBaseUrl = 'https://app.notion.com/api/v3',
     authToken,
     activeUser,
     userTimeZone = 'America/New_York',
@@ -581,7 +581,7 @@ export class NotionAPI {
 
     const url = `${this._apiBaseUrl}/${endpoint}`;
 
-    return got
+    const result = await got
       .post(url, {
         ...gotOptions,
         retry: {
@@ -591,6 +591,18 @@ export class NotionAPI {
         json: body,
         headers,
       })
-      .json();
+      .json<T & { recordMap?: Record<string, unknown> }>();
+
+    const { recordMap } = result;
+    if (recordMap?.__version__ === 3) {
+      for (const [table, entries] of Object.entries(recordMap)) {
+        if (!entries || typeof entries !== 'object') continue;
+        recordMap[table] = Object.fromEntries(
+          Object.entries(entries).map(([id, entry]) => [id, entry.value]),
+        );
+      }
+    }
+
+    return result;
   }
 }

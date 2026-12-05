@@ -1,10 +1,12 @@
 import * as React from 'react';
 
 import { NotionPage } from 'components';
-import { domain } from 'lib/config';
+import { domain, isDev } from 'lib/config';
 import { resolveNotionPage } from 'lib/resolve-notion-page';
 
 export const getServerSideProps = async () => {
+  if (!isDev) return { notFound: true };
+
   try {
     const props = await resolveNotionPage(domain, null, { draftView: true });
 

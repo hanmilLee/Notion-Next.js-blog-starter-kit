@@ -2,7 +2,7 @@ import { ExtendedRecordMap } from 'notion-types';
 import { parsePageId } from 'notion-utils';
 
 import * as acl from './acl';
-import { pageUrlOverrides, pageUrlAdditions, environment, site } from './config';
+import { pageUrlOverrides, pageUrlAdditions, environment, isDev, site } from './config';
 import { db } from './db';
 import { getSiteMap } from './get-site-map';
 import { getPage, GetPageOptions } from './notion';
@@ -45,6 +45,12 @@ export async function resolveNotionPage(
     }
 
     if (pageId) {
+      if (!isDev && pageId !== site.rootNotionPageId) {
+        const { canonicalPageMap } = await getSiteMap();
+        if (!Object.values(canonicalPageMap).some(id => parsePageId(id) === pageId)) {
+          return { error: { message: `Not found "${rawPageId}"`, statusCode: 404 } };
+        }
+      }
       recordMap = await getPage(pageId, options);
     } else {
       // handle mapping of user-friendly canonical page paths to Notion page IDs

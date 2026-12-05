@@ -152,14 +152,13 @@ export class SearchDialog extends React.Component<{
 
   _onChangeQuery = e => {
     const query = e.target.value;
-    this.setState({ query });
-
     if (!query.trim()) {
-      this.setState({ isLoading: false, searchResult: null, searchError: null });
+      this._search?.cancel();
+      this.setState({ query, isLoading: false, searchResult: null, searchError: null });
       return;
-    } else {
-      this._search();
     }
+
+    this.setState({ query }, () => this._search());
   };
 
   _onClearQuery = () => {

@@ -346,10 +346,17 @@ body .indexPage .notion-collection-header {
   overflow-wrap: anywhere;
 }
 
-.journal-post-link:hover h3 {
-  color: var(--journal-accent);
+body .indexPage .journal-post-link:hover {
+  color: var(--journal-ink);
+}
+
+body .indexPage .journal-post-link:hover h3 {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+body .indexPage .journal-post-link:focus-visible {
+  outline-color: var(--journal-ink);
 }
 
 .journal-post-link p {
@@ -410,6 +417,12 @@ body .indexPage .notion-collection-header {
   grid-template-columns: minmax(0, 1fr) clamp(5.25rem, 20vw + 1.375rem, 7.5rem);
   align-items: center;
   gap: clamp(0.65rem, 2vw, 1rem);
+}
+
+@media (width < 37.5rem) {
+  .journal-posts .journal-post-preview {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 @media (min-width: 37.5rem) {
@@ -549,22 +562,40 @@ body .journalArticle .notion-contentPosition .item {
   color: var(--journal-muted);
 }
 
-body .journalArticle .notion-contentPosition .item .text {
+body .journalArticle .notion-aside .notion-contentPosition .item .text {
   opacity: 1;
+}
+
+body .journalArticle .notion-contentPosition .item .text {
   white-space: normal;
   overflow-wrap: anywhere;
   display: block;
   font-size: 0.9rem;
 }
 
-body .journalArticle .notion-contentPosition .item.active,
+body .journalArticle .notion-contentPosition .item.active {
+  color: var(--journal-ink);
+  font-weight: 700;
+}
+
 body .journalArticle .notion-contentPosition .item:hover {
-  color: var(--journal-accent);
+  color: var(--journal-ink);
+}
+
+body .journalArticle .notion-contentPosition .item:hover .text {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+body .journalArticle .notion-contentPosition .item:focus-visible,
+body .journalArticle .journal-toc-compact summary:focus-visible {
+  outline-color: var(--journal-ink);
+  outline-offset: -2px;
 }
 
 .journal-toc-label {
   font-weight: 700;
-  color: var(--journal-accent);
+  color: var(--journal-ink);
   margin-bottom: 0.65em;
 }
 
@@ -606,7 +637,7 @@ body .journalArticle .notion-contentPosition .item:hover {
     padding-block: 0.7rem;
     cursor: pointer;
     font-weight: 700;
-    color: var(--journal-accent);
+    color: var(--journal-ink);
   }
 
   .journal-toc-compact nav {

@@ -1,29 +1,19 @@
 {
-  "name": "Next.js Notion Starter Kit",
-  "short_name": "Starter Kit",
+  "name": "HM_dev",
+  "short_name": "HM_dev",
   "icons": [
     {
-      "src": "/favicon.png",
+      "src": "/hm-dev-icon-192.png",
       "type": "image/png",
-      "sizes": "32x32"
+      "sizes": "192x192"
     },
     {
-      "src": "/4212916_education_note_notes_student_icon-2.png",
+      "src": "/hm-dev-icon-512.png",
       "type": "image/png",
-      "sizes": "64x64"
-    },
-    {
-      "src": "/4212916_education_note_notes_student_icon-3.png",
-      "type": "image/png",
-      "sizes": "128x128"
-    },
-    {
-      "src": "/4212916_education_note_notes_student_icon-4.png",
-      "sizes": "256x256",
-      "type": "image/png"
+      "sizes": "512x512"
     }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#181b21",
+  "background_color": "#181b21",
   "display": "standalone"
 }

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuckDB가 Parquet 행 그룹을 거르는 방법</title>
+<style>
+:root{color-scheme:light;--paper:#f5f4ec;--face:#fffef8;--ink:#172523;--muted:#455651;--rule:#bcc5bd;--accent:#a13e1b;--wash:#f8e3cd;--body:"Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif;--mono:ui-monospace,monospace}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--body);word-break:keep-all}
+main{max-width:740px;margin:auto;padding:clamp(16px,4vw,30px)}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.25;letter-spacing:-.055em;margin:0;border-top:3px solid var(--ink);padding-top:13px}
+p{margin:6px 0 13px;color:var(--muted)}
+button,code,.range{font-family:var(--mono)}
+button{min-height:44px;min-width:56px;border:1px solid var(--rule);background:var(--face);color:var(--ink);cursor:pointer;padding:0 10px}
+button[aria-pressed=true]{border-color:var(--accent);background:var(--wash);color:var(--accent);font-weight:700}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+code{display:block;background:var(--face);border-left:3px solid var(--accent);padding:6px 10px;font-size:14px}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.group{padding:8px;border:1px solid var(--rule);background:var(--face);min-width:0}
+.group[data-read=true]{border-color:var(--accent);background:var(--wash)}
+.group[data-read=true] .state{color:var(--accent);font-weight:700}
+.range,.state{display:block}.range{font-weight:700;font-size:16px}.state{font-size:13px;color:var(--muted)}
+.summary{font-size:14px;margin:10px 0 0}
+.pulse{animation:scan 380ms ease-out}
+@keyframes scan{from{transform:translateY(3px);opacity:.65}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Parquet 푸터가 알려주는 읽을 범위</h1>
+  <p>날짜를 바꿔보면 행 그룹의 최솟값·최댓값으로 어디를 건너뛰는지 볼 수 있어요.</p>
+  <div class="controls" role="group" aria-label="조회 날짜" hidden>
+    <button type="button" data-day="04" aria-pressed="false">4일</button>
+    <button type="button" data-day="16" aria-pressed="true">16일</button>
+    <button type="button" data-day="28" aria-pressed="false">28일</button>
+  </div>
+  <code>WHERE 일자 = <span id="day">16</span></code>
+  <div class="groups" aria-label="예시 Parquet의 행 그룹">
+    <div class="group" data-min="1" data-max="7" data-read="false"><span class="range">01–07</span><span class="state">건너뜀</span></div>
+    <div class="group" data-min="8" data-max="19" data-read="true"><span class="range">08–19</span><span class="state">읽기 후보</span></div>
+    <div class="group" data-min="20" data-max="31" data-read="false"><span class="range">20–31</span><span class="state">건너뜀</span></div>
+  </div>
+  <p class="summary" aria-live="polite">16일이 있을 수 있는 08–19 그룹만 읽고, 실제로 16일인 행을 골라요.</p>
+</main>
+<script>
+const controls = document.querySelector('.controls');
+const buttons = [...controls.querySelectorAll('button')];
+const groups = [...document.querySelectorAll('.group')];
+controls.hidden = false;
+
+controls.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const day = Number(button.dataset.day);
+  document.querySelector('#day').textContent = day;
+  buttons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+  for (const group of groups) {
+    const read = day >= Number(group.dataset.min) && day <= Number(group.dataset.max);
+    group.dataset.read = String(read);
+    group.querySelector('.state').textContent = read ? '읽기 후보' : '건너뜀';
+    if (read) {
+      group.classList.remove('pulse');
+      requestAnimationFrame(() => group.classList.add('pulse'));
+      document.querySelector('.summary').textContent =
+        day + '일이 있을 수 있는 ' + group.querySelector('.range').textContent +
+        ' 그룹만 읽고, 실제로 ' + day + '일인 행을 골라요.';
+    }
+  }
+});
+</script>
+</body>
+</html>

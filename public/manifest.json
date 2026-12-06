@@ -3,12 +3,12 @@
   "short_name": "HM_dev",
   "icons": [
     {
-      "src": "/hm-dev-icon-192.png",
+      "src": "/hm-dev-icon-192.png?v=3",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "/hm-dev-icon-512.png",
+      "src": "/hm-dev-icon-512.png?v=3",
       "type": "image/png",
       "sizes": "512x512"
     }

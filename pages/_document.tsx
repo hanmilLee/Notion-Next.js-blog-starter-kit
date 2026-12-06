@@ -14,11 +14,11 @@ export default class MyDocument extends Document {
             content="Zd8IhHjBYgO5M3l0oOViRYwa8OXdg2aLSOjUTIwe7yw"
           />
           <meta name="naver-site-verification" content="a50a08504e695cb943751e7ba6409a62103efc5c" />
-          <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
-          <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=2" />
-          <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+          <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48" />
+          <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3" />
+          <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
 
-          <link rel="manifest" href="/manifest.json" />
+          <link rel="manifest" href="/manifest.json?v=3" />
 
           <link href="/fonts/SpoqaHanSansNeo/index.css" rel="stylesheet" />
         </Head>
